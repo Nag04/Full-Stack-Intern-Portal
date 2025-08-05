@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Portal - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🌟 Intern Portal Dashboard</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="leaderboard.html">Leaderboard</a>
+        </div>
+
+        <div class="dashboard" id="dashboard">
+            <!-- Dashboard content will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function loadDashboard() {
+            const dashboard = document.getElementById('dashboard');
+            
+            dashboard.innerHTML = `
+                <div class="card user-info">
+                    <h3>👋 Welcome Back!</h3>
+                    <h2>${currentUser.name}</h2>
+                    <p style="color: #718096; margin-bottom: 1rem;">${currentUser.email}</p>
+                    <div class="referral-code">
+                        Your Referral Code: ${currentUser.referralCode}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>💰 Total Donations Raised</h3>
+                    <div class="donation-amount">$${currentUser.donationsRaised.toLocaleString()}</div>
+                    <p style="text-align: center; color: #718096;">Keep up the great work!</p>
+                </div>
+
+                <div class="card">
+                    <h3>🏆 Your Rewards & Achievements</h3>
+                    <ul class="rewards-list">
+                        ${currentUser.rewards.map(reward => `<li>🎖️ ${reward}</li>`).join('')}
+                    </ul>
+                    ${currentUser.rewards.length === 0 ? '<p style="color: #718096;">Start raising donations to unlock rewards!</p>' : ''}
+                </div>
+
+                <div class="card">
+                    <h3>📊 Quick Stats</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 10px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">${currentUser.rewards.length}</div>
+                            <div style="color: #718096; font-size: 0.9rem;">Rewards Earned</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 10px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #48bb78;">Active</div>
+                            <div style="color: #718096; font-size: 0.9rem;">Status</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🎯 Next Milestones</h3>
+                    <div style="margin-top: 1rem;">
+                        ${getNextMilestones(currentUser.donationsRaised)}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📋 How to Use Your Referral Code</h3>
+                    <div style="margin-top: 1rem;">
+                        <p style="margin-bottom: 1rem; color: #4a5568;">Share your referral code <strong>${currentUser.referralCode}</strong> with friends and family to track donations!</p>
+                        <div style="background: #f7fafc; padding: 1rem; border-radius: 10px; border-left: 4px solid #667eea;">
+                            <p style="font-size: 0.9rem; color: #718096; margin: 0;">💡 Tip: The more you share, the more donations you can raise for the cause!</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getNextMilestones(currentAmount) {
+            const milestones = [1000, 2500, 5000, 10000, 25000];
+            const nextMilestone = milestones.find(milestone => milestone > currentAmount);
+            
+            if (!nextMilestone) {
+                return '<p style="color: #48bb78;">🎉 Congratulations! You\'ve reached all major milestones!</p>';
+            }
+            
+            const progress = (currentAmount / nextMilestone) * 100;
+            const remaining = nextMilestone - currentAmount;
+            
+            return `
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="color: #4a5568;">Next: $${nextMilestone.toLocaleString()}</span>
+                        <span style="color: #718096;">$${remaining.toLocaleString()} to go</span>
+                    </div>
+                    <div style="background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden;">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100%; width: ${progress}%; transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load dashboard when page loads
+        loadDashboard();
+    </script>
+</body>
+</html>
